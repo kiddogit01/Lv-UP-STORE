@@ -26,9 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -41,14 +41,14 @@ jobs:
       - name: Synchroniser Capacitor
         run: npx cap sync android
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - uses: android-actions/setup-android@v4
 
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Compiler l'APK
         run: |
@@ -63,7 +63,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk \
              "out/lv-up-store-debug-${{ github.run_number }}.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lv-up-store-debug-${{ github.run_number }}
           path: out/*.apk
@@ -72,7 +72,7 @@ jobs:
 
       # Lien direct téléchargeable depuis le téléphone (pas de zip à extraire)
       - name: Publier dans les Releases
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: apk-${{ github.run_number }}
           name: "APK de test ${{ github.run_number }}"
@@ -93,9 +93,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -104,14 +104,14 @@ jobs:
       - run: npm run build
       - run: npx cap sync android
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - uses: android-actions/setup-android@v4
 
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Vérifier la présence de la clé de signature
         id: key
@@ -170,7 +170,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk \
              "out/lv-up-store-release-${{ github.run_number }}.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.key.outputs.present == 'true'
         with:
           name: lv-up-store-aab-${{ github.run_number }}
