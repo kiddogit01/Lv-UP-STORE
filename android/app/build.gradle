@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Les anciens plugins Android embarquent parfois les modules Kotlin JDK 7/8 en 1.6.21.
+// Ils dupliquent des classes déjà présentes dans kotlin-stdlib 1.8.22.
+configurations.configureEach {
+    resolutionStrategy.force(
+        'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22',
+        'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    )
+}
+
 android {
     namespace "com.gamelvupstore.web"
     compileSdk rootProject.ext.compileSdkVersion
