@@ -4,8 +4,6 @@ import { MIcon } from './components/MaterialIcon.jsx'
 import Header from './components/Header.jsx'
 import HeroCarousel from './components/HeroCarousel.jsx'
 import CollectionGrid from './components/CollectionGrid.jsx'
-import PremiumBanner from './components/PremiumBanner.jsx'
-import { SocialGrid, FooterLinks } from './components/SocialAndFooter.jsx'
 import { theme, applyTheme, snackBarColors } from './theme.js'
 import { t, useLanguage } from './i18n.js'
 import { useHomePageModel } from './models/HomePageModel.js'
@@ -23,12 +21,6 @@ import { prewarmDeviceInfo } from './utils/devicePrewarm.js'
 import GamesDownloadPage from './components/GamesDownloadPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import { useAds } from './ads/useAds.js'
-
-// ── Logique reprise du Flutter ──────────────────────────────
-// subcriptionLevel simulé (0 = Noob). Change à 3+ pour tester le SnackBar "déjà niveau X"
-const SIMULATED_LEVEL = 0
-const LEVEL_COLORS = { 1: '#16A34A', 2: '#6608AD', 3: '#AD7408', 4: '#0C6DB6', 5: '#EE8B60' }
-const LEVEL_MSGS = { 1: 'Tu es déjà au niveau 1', 2: 'Tu es déjà au niveau 2', 3: 'Tu es déjà au niveau 3', 4: 'Tu es déjà au niveau 4', 5: 'tu es un admis !' }
 
 // ── Transition d'onglet (version précédente) ──────────────────
 //  La page entrante apparaît en fondu et remonte de 14px par-dessus l'ancienne,
@@ -150,12 +142,13 @@ export default function App() {
   }, [deviceInfo, downloadGame, selectedGame, collectionPage, allCollections,
       notifications, settings, routeSheet, paywall, levelPopup, selectedSalon, page])
 
-  // ── APK Android : barre de statut aux couleurs de l'app ──
+  // ── APK Android : conserver les barres système hors du contenu web ──
   useEffect(() => {
     if (typeof window === 'undefined' || !window.Capacitor?.isNativePlatform?.()) return
     import('@capacitor/status-bar').then(({ StatusBar }) => {
+      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {})
       StatusBar.setBackgroundColor({ color: theme.colors.primary }).catch(() => {})
-      StatusBar.setStyle({ style: 'DARK' }).catch(() => {})   // texte/icônes clairs sur barre bleue
+      StatusBar.setStyle({ style: 'LIGHT' }).catch(() => {})
     }).catch(() => {})
   }, [themeMode])
 
@@ -163,15 +156,6 @@ export default function App() {
     setToast({ msg, bg })
     setTimeout(() => setToast(null), ms)
   }, [])
-
-  // Bouton "Activer" — même branchement que le code Dart
-  const handleActivate = () => {
-    if (SIMULATED_LEVEL >= 3) {
-      showToast(t(LEVEL_MSGS[SIMULATED_LEVEL] || ''), LEVEL_COLORS[SIMULATED_LEVEL] || 'transparent', 4000)
-    } else {
-      setPaywall(true) // revenue_cat_paywall.presentPaywall(offeringId: 'default3', requiredEntitlementId: 'lv3')
-    }
-  }
 
   const handlePaywallResult = (success) => {
     model.setNiveau3(success) // _model.niveau3 = await presentPaywall(...)
@@ -185,10 +169,16 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] w-full flex items-stretch justify-center">
+    <div
+      className="h-[100dvh] w-full flex items-stretch justify-center box-border"
+      style={{
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+      }}
+    >
       {/* Cadre mobile sur desktop, plein écran sur mobile */}
       <div
-        className="relative w-full max-w-[430px] h-[100dvh] flex flex-col overflow-hidden bg-white sm:my-0 sm:shadow-[0_0_80px_rgba(0,0,0,.6)]"
+        className="relative w-full max-w-[430px] h-full min-h-0 flex flex-col overflow-hidden bg-white sm:my-0 sm:shadow-[0_0_80px_rgba(0,0,0,.6)]"
         style={{ background: theme.colors.primaryBackground }}
         onClick={() => document.activeElement?.blur()}
       >
@@ -206,9 +196,6 @@ export default function App() {
             <div className="flex flex-col gap-[10px] pb-4">
               <HeroCarousel />
               <CollectionGrid onSelect={(c) => { if (c.param) setCollectionPage(c.param); else setAllCollections(true) }} />
-              <PremiumBanner onActivate={handleActivate} />
-              <SocialGrid />
-              <FooterLinks />
             </div>
           </main>
 

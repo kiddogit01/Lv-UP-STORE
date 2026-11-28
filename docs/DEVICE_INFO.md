@@ -31,8 +31,9 @@ maintenant reconstruits, par ordre de fiabilité :
 Ce qui est déduit en plus :
 
 - **Nom commercial** du téléphone : `SM-G991B` → « Galaxy S21 5G », `SM-S918B` →
-  « Galaxy S23 Ultra » (table `MODELS`, ~50 entrées : Samsung, Pixel, Infinix, TECNO,
-  itel, Xiaomi, OPPO, realme, Honor…). Le code modèle reste affiché dessous.
+  « Galaxy S23 Ultra », `CPH2585` → « OnePlus CPH2585 » (table `MODELS`, ~50 entrées :
+  Samsung, Pixel, Infinix, TECNO, itel, Xiaomi, OPPO, realme, Honor…). Le code modèle
+  reste affiché dessous.
 - **GPU réel** : `WEBGL_debug_renderer_info` → `Adreno 730`, `Mali-G78 MP14`…
   (`ANGLE (Qualcomm, Adreno (TM) 730, OpenGL ES 3.2)` est nettoyé).
 - **SoC** déduit du GPU : Adreno 730 → Snapdragon 8 Gen 1, Mali-G78 → Exynos 2100…
@@ -44,8 +45,9 @@ Ce qui est déduit en plus :
   (recadré sur 60 / 90 / 120 / 144 Hz).
 - **Batterie** (`getBattery`) et **réseau** (`navigator.connection`).
 
-Tout ce qui est estimé est affiché avec un **≈** et la carte « Détection » indique la
-source utilisée et la confiance du modèle.
+Tout ce qui est estimé reste affiché avec un **≈**. La carte détaillée « Détection »
+a été retirée de l'interface pour correspondre à la capture Flutter de référence ; les
+métadonnées restent utilisées en interne pour qualifier les estimations.
 
 ### Brancher l'APK (détection exacte)
 

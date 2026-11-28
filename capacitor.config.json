@@ -21,7 +21,7 @@
       "splashImmersive": false
     },
     "StatusBar": {
-      "style": "DARK",
+      "style": "LIGHT",
       "backgroundColor": "#0090FF",
       "overlaysWebView": false
     }

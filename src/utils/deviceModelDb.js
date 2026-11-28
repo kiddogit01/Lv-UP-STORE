@@ -115,6 +115,7 @@ export const MODELS = [
   // OnePlus / Oppo / Realme / Huawei / Honor
   M(/^(le21|le2123)/i, 'OnePlus 9 Pro', 'OnePlus'),
   M(/^(dn2103)/i, 'OnePlus Nord 2', 'OnePlus'),
+  M(/^cph2585$/i, 'OnePlus CPH2585', 'OnePlus'),
   M(/^cph2\d{3}/i, 'OPPO (série CPH)', 'OPPO'),
   M(/^rmx\d{4}/i, 'realme (série RMX)', 'realme'),
   M(/^(els-nx9|ele-l29)/i, 'Huawei P40', 'Huawei'),
@@ -182,6 +183,7 @@ export function cleanGpuName(renderer) {
   let s = String(renderer)
   // ANGLE (vendor, GPU, backend)
   const angle = /ANGLE\s*\(([^,]+),\s*([^,]+),/.exec(s)
+  const vendorQualifier = angle && /qualcomm/i.test(angle[1]) ? 'Qualcomm' : ''
   if (angle) s = angle[2]
   s = s
     .replace(/\((?:TM|R|C)\)/gi, '')
@@ -197,6 +199,7 @@ export function cleanGpuName(renderer) {
     .trim()
   // Adreno (TM) 730 → Adreno 730 ; Mali-G78 MP14 conservé
   s = s.replace(/adreno\s*/i, 'Adreno ').replace(/mali[-\s]*/i, 'Mali-')
+  if (vendorQualifier && /^Adreno/i.test(s)) s = `${vendorQualifier} ${s}`
   return s || null
 }
 

@@ -14,7 +14,7 @@
 //  mesuré et ce qui est estimé.
 // ─────────────────────────────────────────────────────────────
 import {
-  abiFrom, brandOf, cleanGpuName, RAM_BY_TIER, resolveModelName, socFromGpu, STORAGE_BY_TIER,
+  abiFrom, cleanGpuName, RAM_BY_TIER, resolveModelName, socFromGpu, STORAGE_BY_TIER,
 } from './deviceModelDb.js'
 
 const hasWindow = typeof window !== 'undefined' && typeof navigator !== 'undefined'
@@ -205,7 +205,7 @@ export function androidVersionFrom(hints, ua) {
 
 // cache mémoire + sessionStorage (réouverture instantanée)
 let memoryCache = null
-const CACHE_KEY = 'lvup_device_cache_v2'
+const CACHE_KEY = 'lvup_device_cache_v3'
 const CACHE_TTL = 20 * 60 * 1000      // 20 min
 
 export function readDeviceCache() {
@@ -262,8 +262,11 @@ function buildDevice({ bridge, hints, storage, refreshRate }) {
     || (freeGb ? (STORAGE_BY_TIER[tier] || Math.max(32, Math.ceil(freeGb / 16) * 16)) : null)
   const storageEstimated = !bridge?.deviceStorageTotalGb
 
+  const inferredCpu = soc && /^snapdragon/i.test(soc) && /adreno/i.test(gpuInfo.gpu || '')
+    ? `Qualcomm ${soc.replace(/Gen(\d+)/, 'Gen $1')}`
+    : soc
   const cpuLabel = bridge?.deviceCpu
-    || soc
+    || inferredCpu
     || (cores ? `${cores} cœurs · ${abi || hints?.architecture || 'arch inconnue'}` : null)
 
   const device = {
@@ -274,7 +277,7 @@ function buildDevice({ bridge, hints, storage, refreshRate }) {
     deviceGpu: bridge?.deviceGpu || gpuInfo.gpu,
     deviceGpuVendor: gpuInfo.vendor,
     deviceAndroidVersion: bridge?.deviceAndroidVersion || androidVersionFrom(hints, ua),
-    deviceHardware: bridge?.deviceHardware || soc || (cores ? `${cores} cœurs` : null),
+    deviceHardware: bridge?.deviceHardware || null,
     deviceAbi: bridge?.deviceAbi || abi,
     deviceRamMb: ramMb,
     deviceAvailableRamMb: availableRamMb,

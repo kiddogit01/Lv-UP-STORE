@@ -16,9 +16,9 @@
 //     (« SM-G991B » → « Galaxy S21 5G ») + SoC déduit du GPU
 //   • benchmark multi-phases (ALU, FPU, RAM, hash, GPU WebGL, fps)
 //     avec barre de progression et détection du throttling
-//   • carte « Détection » qui dit ce qui est mesuré ou estimé
+//   • les métadonnées de détection restent internes (pas de carte ajoutée au widget)
 // ═══════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { MIcon, FaSolid } from './MaterialIcon.jsx'
 import SpinKitFadingFour from './Spinner.jsx'
 import { theme } from '../theme.js'
@@ -228,15 +228,14 @@ function InfoPage({ device, score, benchmarking, phase, progress, onBenchmark })
             <span style={bodyText()}>
               {t('Version Android')} {or(d.deviceAndroidVersion, t('inconnu'))}
             </span>
-            {meta.soc && (
-              <span style={subText()}>{meta.soc}{t(' (déduit du GPU)')}</span>
-            )}
           </div>
         </div>
 
-        <span style={bodyText()}>
-          {t('Matériel :')} {or(d.deviceHardware, t('Non disponible'))} · ABI : {or(d.deviceAbi, t('Non disponible'))}
-        </span>
+        {(d.deviceHardware || d.deviceAbi) && (
+          <span style={bodyText()}>
+            {t('Matériel :')} {or(d.deviceHardware, t('Non disponible'))} · ABI : {or(d.deviceAbi, t('Non disponible'))}
+          </span>
+        )}
       </Card>
 
       {/* ── Appareil Android ── */}
@@ -312,31 +311,6 @@ function InfoPage({ device, score, benchmarking, phase, progress, onBenchmark })
         )}
       </Card>
 
-      {/* ── Détection (nouveau) : ce qui est mesuré, ce qui est estimé ── */}
-      <Card>
-        <span style={cardTitle()}>{t('Détection')}</span>
-        <span style={bodyText()}>
-          {t('Source :')} {SOURCE_LABEL[meta.source] ? t(SOURCE_LABEL[meta.source]) : '—'}
-        </span>
-        <span style={bodyText()}>
-          {t('Architecture :')} {or(meta.arch && meta.bitness ? `${meta.arch} ${meta.bitness}-bit` : meta.arch, t('Non disponible'))} · {t('Cœurs :')} {or(meta.cores, '—')}
-        </span>
-        <span style={bodyText()}>
-          {t('Batterie :')} {meta.battery ? `${meta.battery.level} %${meta.battery.charging ? ` · ${t('en charge')}` : ''}` : t('Non exposée par le navigateur')}
-        </span>
-        <span style={bodyText()}>
-          {t('Réseau :')} {meta.connection
-            ? `${(meta.connection.type || '—').toUpperCase()}${meta.connection.downlinkMbps ? ` · ${meta.connection.downlinkMbps} Mb/s` : ''}`
-            : t('Non disponible')}
-        </span>
-        <span style={bodyText()}>
-          {t('Écran tactile :')} {meta.touchPoints != null ? `${meta.touchPoints} ${t('points')}` : '—'} · DPR {meta.dpr || '—'}
-        </span>
-        {meta.gpuRendererRaw && (
-          <span style={{ ...subText(), wordBreak: 'break-word' }}>{meta.gpuRendererRaw}</span>
-        )}
-      </Card>
-
       <div style={{ height: 8 }} />
     </div>
   )
@@ -351,12 +325,6 @@ const PHASE_LABEL = {
   fps: 'fluidité',
   done: 'terminé',
 }
-const SOURCE_LABEL = {
-  bridge: 'pont natif Android (exact)',
-  hints: 'User-Agent Client Hints (exact)',
-  ua: 'User-Agent (approximatif)',
-}
-
 // ═══════════════════════════════════════════════════════════════
 //  Page 2 — classements
 // ═══════════════════════════════════════════════════════════════
