@@ -54,8 +54,17 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
+          set +e
           ./gradlew assembleDebug --no-daemon --stacktrace \
-            -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+            -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }} \
+            > "$RUNNER_TEMP/gradle-build.log" 2>&1
+          build_status=$?
+          if [ "$build_status" -ne 0 ]; then
+            tail -n 30 "$RUNNER_TEMP/gradle-build.log" >&2
+            diagnostic=$(tail -n 30 "$RUNNER_TEMP/gradle-build.log" | sed 's/%/%25/g; s/\r/%0D/g' | awk 'BEGIN { ORS="%0A" } { print }')
+            echo "::error title=Gradle build details::$diagnostic"
+          fi
+          exit "$build_status"
 
       - name: Préparer l'artefact
         run: |
