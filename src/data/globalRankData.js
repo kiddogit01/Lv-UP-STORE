@@ -15,6 +15,7 @@
 //    where subcription_level == niveau courant
 // ─────────────────────────────────────────────────────────────
 import { currentUser } from './userData.js'
+import { profilePhotoFor } from './profileBadges.js'
 
 const MY_SCORE_KEY = 'lvup_my_score'
 const MY_MODEL_KEY = 'lvup_my_model'
@@ -31,7 +32,7 @@ const P = (displayName, role, level, isVerified, deviceModel, score, hoursAgo) =
   deviceModel,
   deviceBenchmarkScore: score,
   lastBenchmarkDate: ago(hoursAgo),
-  photoUrl: DEFAULT_AVATAR,
+  photoUrl: profilePhotoFor({ photoUrl: DEFAULT_AVATAR, subcriptionLevel: level }),
   isEligibleForGlobalRank: true,
   deviceBenchmarkEligible: true,
   deviceBenchmarkVersion: 3,
@@ -93,7 +94,7 @@ export function currentRankUser() {
     subscriptionRole: currentUser.subscriptionRole,
     subcriptionLevel: currentUser.subcriptionLevel ?? 0,
     isVerified: currentUser.isVerified,
-    photoUrl: currentUser.photoUrl,
+    photoUrl: profilePhotoFor(currentUser),
     deviceModel: getMyDeviceModel(),
     deviceBenchmarkScore: score || 0,
     lastBenchmarkDate: new Date(),

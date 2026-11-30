@@ -13,13 +13,13 @@ export default function CollectionGrid({ onSelect }) {
         className="flex items-center gap-2 px-3"
       >
         <MIcon name="library_books" variant="outlined" size={35} color={theme.colors.primaryText} />
-        <h2 style={{ fontFamily: theme.fonts.rubik }} className="font-extrabold text-[20px]" >
+        <h2 style={{ fontFamily: theme.fonts.rubik }} className="pt-[5px] font-extrabold text-[20px]">
           <span style={{ color: theme.colors.primaryText }}>{t('Collections')}</span>
         </h2>
       </motion.div>
 
       {/* GridView 3 colonnes, spacing 10, aspect 1 */}
-      <div className="grid grid-cols-3 gap-[10px] px-3 mt-2">
+      <div className="grid grid-cols-3 gap-[10px] px-3">
         {collections.map((c, i) => {
           const bg = c.color === 'alternate' ? theme.colors.alternate : c.color
           return (

@@ -15,6 +15,8 @@ export const kiddoNotifications = [
   {
     reference: 'notifications/kiddo-1',
     category: 'K',
+    checkInCount: 1230,
+    checkInUsers: [],
     contentText: 'Yo, Bienvenu sur Lv-UP STORE 🎮 Abonne-toi pour ne rien rater !',
     contentImage: '',
     contentVideo: '',
@@ -26,6 +28,8 @@ export const kiddoNotifications = [
   {
     reference: 'notifications/kiddo-2',
     category: 'K',
+    checkInCount: 1230,
+    checkInUsers: [],
     contentText: 'La nouvelle vidéo est en ligne : les 5 meilleurs jeux PSP sur Android !',
     contentImage: '/assets/images/gta_5.jpg',
     contentVideo: '',
@@ -37,6 +41,8 @@ export const kiddoNotifications = [
   {
     reference: 'notifications/kiddo-3',
     category: 'K',
+    checkInCount: 1230,
+    checkInUsers: [],
     contentText: '🔴 Je suis en LIVE maintenant, on teste les jeux PS2 !',
     contentImage: '',
     contentVideo: '',

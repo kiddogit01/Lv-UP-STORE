@@ -9,9 +9,11 @@ export const currentUser = {
   emailVerified: true,
   displayName: 'Demo',
   subcriptionLevel: 0,       // 0 = Noob (change en 2,3,4,5 pour tester)
-  subscriptionRole: '',      // 'Maître' | 'Idole' | 'Admis' | 'Noob'
+  subscriptionRole: 'Noob',  // rôle associé au niveau initial 0 dans FlutterFlow
   subcriptionEndDat: null,
+  adsSubscriptionEnDate: null,
   subscriptionAds: false,
+  isEligibleForGlobalRank: true,
   isVerified: false,
   photoUrl: '/assets/images/profile_default.jpg',
   dailyDownloadCount: 0,          // reset chaque jour à la 1re action de téléchargement

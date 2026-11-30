@@ -120,11 +120,11 @@ export default function SettingPage({ onBack, onShowSnack, onOpenSheet, themeMod
                     className="relative flex-1 flex items-center justify-center"
                     style={{ height: '100%', borderRadius: 10, border: `1px solid ${theme.colors.alternate}` }}
                   >
-                    {/* surbrillance mobile (MoveEffect 600ms easeInOut) */}
+                    {/* surbrillance mobile : transition légèrement accélérée */}
                     {active && (
                       <motion.span
                         layoutId="theme-pill"
-                        transition={{ duration: 0.6, ease: 'easeInOut' }}
+                        transition={{ duration: 0.45, ease: 'easeInOut' }}
                         className="absolute inset-0"
                         style={{ borderRadius: 10, background: theme.colors.secondaryBackground }}
                       />

@@ -15,8 +15,16 @@ button { cursor: pointer; }
 html, body, #root { height: 100%; }
 body { margin: 0; font-family: 'Roboto', sans-serif; background: #0B0B12; }
 
+/* Scrollables issus des SingleChildScrollView/ListView Flutter : garder
+   l'inertie tactile et l'overscroll natif (rebond), sans appliquer cela
+   aux simples Column/Row qui ne défilent pas. */
 .no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
 
 /* Desktop : cadre téléphone */
 @media (min-width: 520px) {
@@ -45,6 +53,20 @@ html[data-theme='dark'] {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: shimmerSweep 1.6s ease-in-out infinite;
+}
+
+/* Nom profil des rangs supérieurs : reflet horizontal gauche → droite,
+   uniquement appliqué aux niveaux Maître, Idole et Admis. */
+@keyframes profileShimmerSweep {
+  0%   { background-position: -250% 0; }
+  100% { background-position: 250% 0; }
+}
+.profile-shimmer-name {
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: profileShimmerSweep 2.2s ease-in-out infinite;
 }
 
 /* ── Material Icons auto-hébergées (glyphes identiques à Flutter) ── */

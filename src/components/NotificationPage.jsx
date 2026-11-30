@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { MIcon } from './MaterialIcon.jsx'
+import NotificationCheckIn from './NotificationCheckIn.jsx'
 import {
   kiddoNotifications, lvupNotifications, ceNotifications, voteRecord,
   formatHm, formatCompact, truncate } from '../data/notificationsData.js'
@@ -325,18 +326,35 @@ function KiddoCard({ n, onShowSnack }) {
     </>
   )
 
-  // En live → anneau animé ; sinon → carte simple (secondaryBackground r12)
-  if (streaming) return <LiveFrame>{body}</LiveFrame>
+  // Le Flutter superpose le check-in au coin supérieur droit du Stack.
+  const checkInOverlay = (
+    <div className="pointer-events-auto absolute right-0 top-0 z-20">
+      <NotificationCheckIn notification={n} />
+    </div>
+  )
+
+  // En live → cadre animé ; sinon → carte simple (secondaryBackground r12).
+  if (streaming) {
+    return (
+      <div className="relative">
+        <LiveFrame>{body}</LiveFrame>
+        {checkInOverlay}
+      </div>
+    )
+  }
 
   return (
-    <div
-      style={{
-        background: theme.colors.secondaryBackground,
-        borderRadius: 12,
-        padding: 7,
-      }}
-    >
-      {body}
+    <div className="relative">
+      <div
+        style={{
+          background: theme.colors.secondaryBackground,
+          borderRadius: 12,
+          padding: 7,
+        }}
+      >
+        {body}
+      </div>
+      {checkInOverlay}
     </div>
   )
 }
@@ -350,6 +368,7 @@ function LvupCard({ n, onShowSnack }) {
   return (
     <div
       style={{
+        position: 'relative',
         background: theme.colors.secondaryBackground,
         borderRadius: 12,
         border: `1px solid ${theme.colors.primary}`,
@@ -359,6 +378,9 @@ function LvupCard({ n, onShowSnack }) {
       <div className="flex items-start" style={{ gap: 5 }}>
         <CircleAvatar color={theme.colors.primaryText} src="/assets/images/Lv-UP_STORE.png" />
         <VerifiedName name="GAME Lv-UP" />
+      </div>
+      <div className="pointer-events-auto absolute right-0 top-0 z-20">
+        <NotificationCheckIn notification={n} />
       </div>
 
       <ContentMedia n={n} />
@@ -375,9 +397,9 @@ function LvupCard({ n, onShowSnack }) {
           <button
             onClick={() => openURL(n.link)}
             onContextMenu={(e) => { e.preventDefault(); copyLink() }}
-            className="text-[16px] text-left"
+            className="block w-full text-[16px] text-center"
             title="Clic : ouvrir · Clic droit (appui long) : copier"
-            style={{ fontFamily: theme.fonts.robotoNative, color: theme.colors.secondary }}
+            style={{ fontFamily: theme.fonts.robotoNative, color: theme.colors.secondary, textAlign: 'center' }}
           >
             {truncate(n.link, 25)}
           </button>
@@ -392,33 +414,35 @@ function LvupCard({ n, onShowSnack }) {
 /** Carte Événement / Compétition (catégorie CE) */
 function CECard({ n }) {
   return (
-    <button
-      onClick={() => openURL(n.link)}
-      className="w-full text-left"
-      style={{
-        background: theme.colors.secondaryBackground,
-        borderRadius: 12,
-        border: `1px solid ${theme.colors.primary}`,
-        padding: 7,
-      }}
-    >
-      <div style={{ borderRadius: 8, overflow: 'hidden' }}>
-        <img src={n.contentImage} alt="" className="w-full object-cover" style={{ height: 160, borderRadius: 8 }} />
-      </div>
-      <p
-        className="pt-[10px] text-center text-[18px] font-bold"
-        style={{ fontFamily: theme.fonts.secondary, color: theme.colors.primaryText }}
+    <div>
+      <button
+        onClick={() => openURL(n.link)}
+        className="w-full text-left"
+        style={{
+          background: theme.colors.secondaryBackground,
+          borderRadius: 12,
+          border: `1px solid ${theme.colors.primary}`,
+          padding: 7,
+        }}
       >
-        {t(n.titre || 'Competition/Evenement')}
-      </p>
-      <p
-        className="text-[16px]"
-        style={{ fontFamily: theme.fonts.notoSansJp, color: theme.colors.primaryText, paddingTop: 5 }}
-      >
-        {t(n.contentText || 'ligue en ligne')}
-      </p>
-      <TimeRow date={n.createdAd} />
-    </button>
+        <div style={{ borderRadius: 8, overflow: 'hidden' }}>
+          <img src={n.contentImage} alt="" className="w-full object-cover" style={{ height: 160, borderRadius: 8 }} />
+        </div>
+        <p
+          className="pt-[10px] text-center text-[18px] font-bold"
+          style={{ fontFamily: theme.fonts.secondary, color: theme.colors.primaryText }}
+        >
+          {t(n.titre || 'Competition/Evenement')}
+        </p>
+        <p
+          className="text-[16px]"
+          style={{ fontFamily: theme.fonts.notoSansJp, color: theme.colors.primaryText, paddingTop: 5 }}
+        >
+          {t(n.contentText || 'ligue en ligne')}
+        </p>
+        <TimeRow date={n.createdAd} />
+      </button>
+    </div>
   )
 }
 

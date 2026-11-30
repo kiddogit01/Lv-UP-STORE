@@ -20,7 +20,9 @@ export const DICT = {
   // ── Navigation ──
   Accueil: { en: 'Home', es: 'Inicio' },
   Games: { en: 'Games', es: 'Juegos' },
+  Jeux: { en: 'Games', es: 'Juegos' },
   Salon: { en: 'Lounge', es: 'Sala' },
+  Profile: { en: 'Profile', es: 'Perfil' },
   Profil: { en: 'Profile', es: 'Perfil' },
   Notifications: { en: 'Notifications', es: 'Notificaciones' },
 

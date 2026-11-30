@@ -1,35 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { heroSlides } from '../data/homeData.js'
 import { t } from '../i18n.js'
 import { theme } from '../theme.js'
 
-// PageView + SmoothPageIndicator (ExpandingDotsEffect) reproduits 1:1
-// + autoplay 4.5s (pause au toucher) — Flutter n'avait que le swipe manuel
+// PageView + SmoothPageIndicator : swipe manuel, indicateurs et défilement auto à 5 s.
 export default function HeroCarousel() {
   const [[index, dir], setIndex] = useState([0, 0])
-  const [paused, setPaused] = useState(false)
-  const timer = useRef(null)
 
   const paginate = (d) => setIndex(([i]) => [(i + d + heroSlides.length) % heroSlides.length, d])
-  const goTo = (i) => setIndex(([cur]) => [i, i > cur ? 1 : -1])
-
   useEffect(() => {
-    if (paused) return
-    timer.current = setInterval(() => paginate(1), 4500)
-    return () => clearInterval(timer.current)
-  }, [paused, index])
+    const timer = window.setInterval(() => {
+      setIndex(([i]) => [(i + 1) % heroSlides.length, 1])
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const goTo = (i) => setIndex(([cur]) => [i, i > cur ? 1 : -1])
 
   const slide = heroSlides[index]
 
   return (
-    <div
-      className="relative w-full"
-      style={{ height: 250 }}
-      onPointerDown={() => setPaused(true)}
-      onPointerUp={() => setPaused(false)}
-      onPointerLeave={() => setPaused(false)}
-    >
+    <div className="relative w-full" style={{ height: 250 }}>
       {/* PageView : padding bottom 40 */}
       <div className="absolute inset-0 pb-10">
         <AnimatePresence initial={false} custom={dir} mode="popLayout">

@@ -73,7 +73,7 @@ export default function GameCollectionPage({ collection = '', onBack, onOpenGame
               <SpinKitFadingFour size={50} color={theme.colors.primary} />
             </div>
           ) : (
-            <div className="flex flex-wrap" style={{ gap: 12 }}>
+            <div className="flex flex-wrap justify-center" style={{ gap: 12 }}>
               {games.map((g) => (
                 <motion.button
                   key={g.reference}
@@ -93,8 +93,7 @@ export default function GameCollectionPage({ collection = '', onBack, onOpenGame
                       src={g.gameCover}
                       alt={g.gameName}
                       loading="lazy"
-                      className="object-cover"
-                      style={{ width: 165, height: 220 }}
+                      className="block h-full w-full object-cover"
                     />
                   </div>
                 </motion.button>

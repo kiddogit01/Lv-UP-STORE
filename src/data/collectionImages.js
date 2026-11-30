@@ -3,7 +3,7 @@
 //  Fichier séparé + suffixe de version pour forcer le rechargement
 //  des images en cas de cache navigateur agressif.
 // ─────────────────────────────────────────────────────────────
-const V = '?v=3'
+const V = '?v=4'
 export const collectionImages = {
   PSP:    `/assets/images/PSP.png${V}`,
   PS2:    `/assets/images/PS2.png${V}`,

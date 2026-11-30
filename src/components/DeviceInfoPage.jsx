@@ -131,7 +131,7 @@ function PageView({ page, onPage, pages }) {
     <div className="relative h-full">
       <div
         ref={ref}
-        className="flex h-full overflow-x-auto overflow-y-hidden"
+        className="flex h-full overflow-x-auto overflow-y-hidden no-scrollbar"
         style={{
           scrollSnapType: 'x mandatory',
           WebkitOverflowScrolling: 'touch',
@@ -144,7 +144,7 @@ function PageView({ page, onPage, pages }) {
         {pages.map((child, i) => (
           <div
             key={i}
-            className="h-full w-full shrink-0 overflow-y-auto"
+            className="h-full w-full shrink-0 overflow-y-auto no-scrollbar"
             style={{
               scrollSnapAlign: 'center',
               scrollbarWidth: 'none',
@@ -340,7 +340,7 @@ function RankPage({ level }) {
       </span>
       <span style={subText()}>{t('Top 50: joueurs classés')}</span>
 
-      <div style={{ height: 280, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+      <div className="no-scrollbar" style={{ height: 280, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         {global.length === 0 ? (
           <RankEmptyState />
         ) : (
@@ -355,7 +355,7 @@ function RankPage({ level }) {
       </span>
       <span style={subText()}>{t('Top 50: Niveau')} {level} · {ROLE}</span>
 
-      <div style={{ height: 240, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+      <div className="no-scrollbar" style={{ height: 240, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         {byLevel.length === 0 ? (
           <RankEmptyState />
         ) : (

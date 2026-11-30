@@ -4,9 +4,11 @@ import { MIcon } from './components/MaterialIcon.jsx'
 import Header from './components/Header.jsx'
 import HeroCarousel from './components/HeroCarousel.jsx'
 import CollectionGrid from './components/CollectionGrid.jsx'
+import PremiumBanner from './components/PremiumBanner.jsx'
+import { SocialGrid, FooterLinks } from './components/SocialAndFooter.jsx'
 import { theme, applyTheme, snackBarColors } from './theme.js'
 import { t, useLanguage } from './i18n.js'
-import { useHomePageModel } from './models/HomePageModel.js'
+import { normalizeExpiredSubscription, useHomePageModel } from './models/HomePageModel.js'
 import GamePage from './components/GamePage.jsx'
 import SalonPage from './components/SalonPage.jsx'
 import ProfilePage from './components/ProfilePage.jsx'
@@ -16,11 +18,19 @@ import AllCollectionsPage from './components/AllCollectionsPage.jsx'
 import NotificationPage from './components/NotificationPage.jsx'
 import SettingPage from './components/SettingPage.jsx'
 import SettingLanguageSheet from './components/SettingLanguageSheet.jsx'
+import AbonnementsPage from './components/AbonnementsPage.jsx'
 import DeviceInfoPage from './components/DeviceInfoPage.jsx'
 import { prewarmDeviceInfo } from './utils/devicePrewarm.js'
 import GamesDownloadPage from './components/GamesDownloadPage.jsx'
+import EmulatorListePage from './components/EmulatorListePage.jsx'
+import EmulatorDownloadPage from './components/EmulatorDownloadPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import { useAds } from './ads/useAds.js'
+import { currentUser } from './data/userData.js'
+
+// ── Libellés/colors du bouton Premium, repris du HomePage FlutterFlow ──
+const LEVEL_COLORS = { 1: '#16A34A', 2: '#6608AD', 3: '#AD7408', 4: '#0C6DB6', 5: '#EE8B60' }
+const LEVEL_MSGS = { 1: 'Tu es déjà au niveau 1', 2: 'Tu es déjà au niveau 2', 3: 'Tu es déjà au niveau 3', 4: 'Tu es déjà au niveau 4', 5: 'tu es un admis !' }
 
 // ── Transition d'onglet (version précédente) ──────────────────
 //  La page entrante apparaît en fondu et remonte de 14px par-dessus l'ancienne,
@@ -51,6 +61,7 @@ const layerStyle = (state) => ({
 export default function App() {
   // HomePageModel (home_page_model.dart) : pageViewController, niveau3, headerModel
   const model = useHomePageModel()
+  const [, setUserRevision] = useState(0)
   const { maybeShowInterstitial } = useAds()   // équivalent initUnityAds() + interstitial
   const [toast, setToast] = useState(null)          // SnackBar FlutterFlow
   const [paywall, setPaywall] = useState(false)     // RevenueCat presentPaywall('default3','lv3')
@@ -62,8 +73,11 @@ export default function App() {
   const [downloadGame, setDownloadGame] = useState(null)   // GamesDownloadWidget (gameRef)
   const [collectionPage, setCollectionPage] = useState(null) // GameCollectionWidget (collection)
   const [allCollections, setAllCollections] = useState(false) // AllCollectionsWidget
+  const [emulatorList, setEmulatorList] = useState(false) // EmulatorListeWidget (/emulatorListe)
+  const [selectedEmulator, setSelectedEmulator] = useState(null) // EmulatorDownloadWidget (emulatorRef)
   const [notifications, setNotifications] = useState(false)   // NotificationWidget
   const [settings, setSettings] = useState(false)             // SettingWidget
+  const [abonnements, setAbonnements] = useState(false) // AbonnementsWidget (/abonnements)
   const [deviceInfo, setDeviceInfo] = useState(false)          // DeviceInfoWidget (/device-info)
   const [themeMode, setThemeMode] = useState('system')        // ThemeMode.system | light | dark
   const [, setThemeTick] = useState(0)
@@ -108,6 +122,12 @@ export default function App() {
   // La langue courante : re-rend toute l'app quand elle change
   useLanguage()
 
+  // HomePage FlutterFlow remet à Noob les abonnements pubs/plan échus,
+  // uniquement quand les deux dates source existent et sont passées.
+  useEffect(() => {
+    if (normalizeExpiredSubscription(currentUser)) setUserRevision((v) => v + 1)
+  }, [])
+
   // Détection matérielle pré-chauffée pendant un temps mort :
   // la page « Mon smartphone » s'ouvre alors instantanément.
   useEffect(() => { prewarmDeviceInfo() }, [])
@@ -124,11 +144,14 @@ export default function App() {
       handle = await CapApp.addListener('backButton', () => {
         // ordre = pile d'ouverture réelle
         if (deviceInfo) { setDeviceInfo(false); return }
+        if (selectedEmulator) { setSelectedEmulator(null); return }
+        if (emulatorList) { setEmulatorList(false); return }
         if (downloadGame) { setDownloadGame(null); return }
         if (selectedGame) { setSelectedGame(null); return }
         if (collectionPage) { setCollectionPage(null); return }
         if (allCollections) { setAllCollections(false); return }
         if (notifications) { setNotifications(false); return }
+        if (abonnements) { setAbonnements(false); return }
         if (settings) { setSettings(false); return }
         if (routeSheet) { setRouteSheet(null); return }
         if (paywall) { setPaywall(false); return }
@@ -139,8 +162,8 @@ export default function App() {
       })
     }).catch(() => {})
     return () => { cancelled = true; handle?.remove?.() }
-  }, [deviceInfo, downloadGame, selectedGame, collectionPage, allCollections,
-      notifications, settings, routeSheet, paywall, levelPopup, selectedSalon, page])
+  }, [deviceInfo, selectedEmulator, emulatorList, downloadGame, selectedGame, collectionPage, allCollections,
+      notifications, settings, abonnements, routeSheet, paywall, levelPopup, selectedSalon, page])
 
   // ── APK Android : conserver les barres système hors du contenu web ──
   useEffect(() => {
@@ -157,12 +180,26 @@ export default function App() {
     setTimeout(() => setToast(null), ms)
   }, [])
 
+  // HomePage FlutterFlow : niveau >= 3 affiche le message du niveau, sinon ouvre le paywall.
+  const handleActivate = () => {
+    const level = currentUser.subcriptionLevel ?? 0
+    if (level >= 3) {
+      showToast(t(LEVEL_MSGS[level] || ''), LEVEL_COLORS[level] || 'transparent', 4000)
+    } else {
+      setPaywall(true)
+    }
+  }
+
   const handlePaywallResult = (success) => {
     model.setNiveau3(success) // _model.niveau3 = await presentPaywall(...)
     setPaywall(false)
     if (success) {
-      // update Firestore: subscriptionRole 'Maître', subcriptionLevel 3, subscriptionAds true…
-      showToast(t('Montée en niveau 3 réussie !'), theme.colors.success)
+      // Aperçu local de l'update Firestore du Flutter (Maître, niveau 3, pubs désactivées).
+      currentUser.subscriptionRole = 'Maître'
+      currentUser.subcriptionLevel = 3
+      currentUser.subscriptionAds = true
+      currentUser.isEligibleForGlobalRank = true
+      showToast(t('Montée en niveau 3 réussie !'), theme.colors.success, 3000)
     } else {
       showToast(t('Échec de montée en niveau 3'), theme.colors.error)
     }
@@ -193,9 +230,12 @@ export default function App() {
               background: `linear-gradient(to bottom, ${theme.colors.primary} 0%, ${theme.colors.primaryBackground} 50%)`,
             }}
           >
-            <div className="flex flex-col gap-[10px] pb-4">
+            <div className="flex flex-col pb-4">
               <HeroCarousel />
               <CollectionGrid onSelect={(c) => { if (c.param) setCollectionPage(c.param); else setAllCollections(true) }} />
+              <PremiumBanner onActivate={handleActivate} />
+              <SocialGrid />
+              <FooterLinks />
             </div>
           </main>
 
@@ -213,7 +253,11 @@ export default function App() {
           <main className="page-layer" style={layerStyle(page === 'profile' ? 'active' : leaving === 'profile' ? 'leaving' : 'hidden')}>
             <ProfilePage
               onShowSnack={(msg, bg, ms) => showToast(msg, bg, ms)}
-              onOpenSheet={(name) => { if (name === 'Setting') setSettings(true); else setRouteSheet(name) }}
+              onOpenSheet={(name) => {
+                if (name === 'Setting') setSettings(true)
+                else if (name === 'Abonnements') setAbonnements(true)
+                else setRouteSheet(name)
+              }}
               onLevelPopup={() => setLevelPopup(true)}
             />
           </main>
@@ -292,6 +336,23 @@ export default function App() {
                 <p className="mt-3 text-[12px]" style={{ color: theme.colors.secondaryText }}>→ Envoie-moi <b>pop_up_games_level2_widget</b> pour la version exacte.</p>
                 <button onClick={() => setLevelPopup(false)} className="mt-5 w-full h-[44px] rounded-xl text-white font-bold" style={{ background: theme.colors.primary }}>{t('Compris')}</button>
               </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── AbonnementsWidget (/abonnements) ── */}
+        <AnimatePresence>
+          {abonnements && (
+            <motion.div
+              key="abonnements"
+              initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
+              transition={{ opacity: { duration: 0.19 }, y: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } }}
+              className="absolute inset-0 z-[48]"
+            >
+              <AbonnementsPage
+                onBack={() => setAbonnements(false)}
+                onShowSnack={(msg, bg, ms) => showToast(msg, bg, ms)}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -413,7 +474,46 @@ export default function App() {
             >
               <AllCollectionsPage
                 onBack={() => setAllCollections(false)}
-                onOpen={(card) => setRouteSheet(card.route)}
+                onOpen={(card) => {
+                  if (card.key === 'emulator') setEmulatorList(true)
+                  else setRouteSheet(card.route)
+                }}
+                onShowSnack={(msg, bg, ms) => showToast(msg, bg, ms)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── EmulatorListeWidget (/emulatorListe) ── */}
+        <AnimatePresence>
+          {emulatorList && (
+            <motion.div
+              key="emulator-list"
+              initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
+              transition={{ opacity: { duration: 0.19 }, y: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } }}
+              className="absolute inset-0 z-[44]"
+            >
+              <EmulatorListePage
+                onBack={() => setEmulatorList(false)}
+                onOpenEmulator={(record) => setSelectedEmulator(record)}
+                onShowSnack={(msg, bg, ms) => showToast(msg, bg, ms)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── EmulatorDownloadWidget (/emulatorDownload?emulatorRef=…) ── */}
+        <AnimatePresence>
+          {selectedEmulator && (
+            <motion.div
+              key={`emulator-download-${selectedEmulator.id || selectedEmulator.reference}`}
+              initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
+              transition={{ opacity: { duration: 0.19 }, y: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } }}
+              className="absolute inset-0 z-[46]"
+            >
+              <EmulatorDownloadPage
+                emulator={selectedEmulator}
+                onBack={() => setSelectedEmulator(null)}
                 onShowSnack={(msg, bg, ms) => showToast(msg, bg, ms)}
               />
             </motion.div>

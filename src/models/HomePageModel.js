@@ -24,15 +24,30 @@ export function useHomePageModel() {
   }
 }
 
-// ── Logique initState de HomePageWidget (déjà dans le 1er code envoyé) ──
-// 1. authManager.refreshUser()
-// 2. if (!currentUserEmailVerified) → signOut() → goNamed(Welcome)
-// 3. actions.initOneSignal()
-// 4. actions.initUnityAds()
-// 5. actions.startSalonMessageNotifications(context)
-// 6. Si abonnement expiré (level !=5/role != 'Admis' ET level<4/role!='Idole'
-//    ET adsSubscriptionEnDate <= now ET subcriptionEndDat <= now)
-//    → update Firestore: role 'Noob', level 0, subscriptionAds false,
-//      isEligibleForGlobalRank true
-// → En React : à brancher sur Firebase Auth / Firestore / OneSignal / Unity Ads
-//   quand on passera en prod (voir src/logic/homeInit.js)
+// Replique locale de la condition HomePageWidget d'expiration d'abonnement.
+// Le reset effectif se fait seulement si les deux dates source sont présentes et échues.
+export function normalizeExpiredSubscription(user, now = new Date()) {
+  const level = user?.subcriptionLevel ?? 0
+  const role = user?.subscriptionRole ?? ''
+  const nowMs = new Date(now).getTime()
+  const adsEndMs = user?.adsSubscriptionEnDate == null ? NaN : new Date(user.adsSubscriptionEnDate).getTime()
+  const planEndMs = user?.subcriptionEndDat == null ? NaN : new Date(user.subcriptionEndDat).getTime()
+
+  const expired = level !== 5
+    && role !== 'Admis'
+    && level < 4
+    && role !== 'Idole'
+    && Number.isFinite(adsEndMs)
+    && Number.isFinite(planEndMs)
+    && adsEndMs <= nowMs
+    && planEndMs <= nowMs
+
+  if (!expired) return false
+  Object.assign(user, {
+    subscriptionRole: 'Noob',
+    subcriptionLevel: 0,
+    subscriptionAds: false,
+    isEligibleForGlobalRank: true,
+  })
+  return true
+}

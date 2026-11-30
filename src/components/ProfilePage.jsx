@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FaSolid, MIcon } from './MaterialIcon.jsx'
 import { shimmerColor, statusDotColor, statusShadowColor, adsDotColor, adsShadowColor, adsLabel } from '../models/ProfileModel.js'
 import { currentUser } from '../data/userData.js'
+import { profilePhotoFor } from '../data/profileBadges.js'
 import { theme } from '../theme.js'
 import { t } from '../i18n.js'
 
@@ -48,6 +49,9 @@ export default function ProfilePage({ onShowSnack, onOpenSheet, onLevelPopup }) 
     // actions.localNotifications(t('ID copié'), '⚠️ Attention, ne le partager pas avec n'importe qui !')
   }
 
+  const hasNameShimmer = (level === 3 && role === 'Maître')
+    || (level === 4 && role === 'Idole')
+    || (level === 5 && role === 'Admis')
   const baseShimmer = shimmerColor(level, role, theme.colors)
 
   return (
@@ -85,7 +89,7 @@ export default function ProfilePage({ onShowSnack, onOpenSheet, onLevelPopup }) 
                 <MIcon name="person" variant="sharp" size={80} color="rgba(18,32,62,0.3)" />
               </div>
               <div className="absolute inset-[1px] rounded-full overflow-hidden">
-                <img src={u.photoUrl} alt="avatar" className="w-full h-full object-cover" />
+                <img src={profilePhotoFor(u)} alt="avatar" className="w-full h-full object-cover" />
               </div>
               <div className="absolute inset-0 rounded-full" style={{ border: `1px solid ${theme.colors.primary}` }} />
               <motion.button
@@ -102,12 +106,14 @@ export default function ProfilePage({ onShowSnack, onOpenSheet, onLevelPopup }) 
           {/* Nom + badge vérifié (sous l'avatar) */}
           <div className="absolute left-0 right-0 top-[140px] flex items-center justify-center gap-[5px] px-4">
             <span
-              className="shimmer-name font-bold text-[20px] truncate"
+              className={`${hasNameShimmer ? 'profile-shimmer-name' : ''} font-bold text-[20px] truncate`}
               style={{
-                backgroundImage: `linear-gradient(100deg, ${baseShimmer} 20%, #FFFFFF 40%, ${baseShimmer} 60%)`,
-                color: baseShimmer,           // fallback si background-clip non supporté
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
+                ...(hasNameShimmer ? {
+                  backgroundImage: `linear-gradient(90deg, ${baseShimmer} 20%, #FFFFFF 40%, ${baseShimmer} 60%)`,
+                  color: baseShimmer,         // fallback si background-clip non supporté
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                } : { color: theme.colors.primaryText }),
                 maxWidth: '70%',
               }}
             >{clampName(u.displayName || 'Gamer Lv')}</span>
@@ -116,8 +122,8 @@ export default function ProfilePage({ onShowSnack, onOpenSheet, onLevelPopup }) 
 
           {/* ID : "ID:" + uid copiable */}
           <div className="absolute left-0 right-0 top-[170px] flex items-center justify-center gap-[3px] px-4">
-            <span className="text-[14px] font-medium pb-[2px]" style={{ fontFamily: theme.fonts.roboto, color: theme.colors.secondaryText }}>ID: </span>
-            <button onClick={handleCopyId} className="text-[12px] truncate max-w-[60%]" style={{ fontFamily: theme.fonts.roboto, color: theme.colors.secondaryText }}>
+            <span className="text-[14px] font-medium leading-none" style={{ fontFamily: theme.fonts.roboto, color: theme.colors.secondaryText }}>ID:</span>
+            <button onClick={handleCopyId} className="inline-flex max-w-[60%] items-center overflow-hidden p-0 text-[12px] leading-none truncate" style={{ fontFamily: theme.fonts.roboto, color: theme.colors.secondaryText }}>
               <AnimatePresence mode="wait">
                 <motion.span
                   key={hasTextTriggered ? 'after' : 'before'}
