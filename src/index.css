@@ -23,7 +23,7 @@ body { margin: 0; font-family: 'Roboto', sans-serif; background: #0B0B12; }
   -ms-overflow-style: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
 }
 
 /* Desktop : cadre téléphone */

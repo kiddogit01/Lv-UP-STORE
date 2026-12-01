@@ -46,10 +46,8 @@ export default function HeroCarousel() {
               }}
             >
               <div className="absolute inset-[5px] overflow-hidden" style={{ borderRadius: slide.innerRadius }}>
-                <motion.img
+                <img
                   src={slide.image} alt={slide.title}
-                  initial={{ scale: 1.12 }} animate={{ scale: 1 }}
-                  transition={{ duration: 1.2, ease: 'easeOut' }}
                   className="w-full h-full object-cover"
                   draggable={false}
                 />
@@ -58,15 +56,11 @@ export default function HeroCarousel() {
               <div className="absolute inset-[5px]" style={{ borderRadius: slide.innerRadius, background: slide.overlay }} />
               {/* Textes : left 20, bottom 35 */}
               <div className="absolute left-5 right-4 bottom-[35px]">
-                <motion.h2
-                  initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }}
+                <h2
                   style={{ fontFamily: theme.fonts.montserrat }}
                   className="text-white font-extrabold text-[25px] leading-tight"
-                >{slide.title}</motion.h2>
-                <motion.p
-                  initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}
-                  className="text-white text-[15px] mt-0.5"
-                >{t(slide.subtitle)}</motion.p>
+                >{slide.title}</h2>
+                <p className="text-white text-[15px] mt-0.5">{t(slide.subtitle)}</p>
               </div>
             </div>
           </motion.div>

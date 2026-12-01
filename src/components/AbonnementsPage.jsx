@@ -69,12 +69,12 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
   const activatePlan = async (plan) => {
     const level = currentUser.subcriptionLevel ?? 0
     if (plan.level === 0) {
-      if (level > 0) onShowSnack(ALREADY_MESSAGES[level] || '', ALREADY_COLORS[level] || 'transparent', 3000)
-      else onShowSnack('Tu es déjà noob', '#DC2626', 3000)
+      if (level > 0) onShowSnack(t(ALREADY_MESSAGES[level] || ''), ALREADY_COLORS[level] || 'transparent', 3000)
+      else onShowSnack(t('Tu es déjà noob'), '#DC2626', 3000)
       return
     }
     if (level >= plan.level) {
-      onShowSnack(ALREADY_MESSAGES[level] || '', ALREADY_COLORS[level] || 'transparent', plan.level === 3 ? 4000 : 3000)
+      onShowSnack(t(ALREADY_MESSAGES[level] || ''), ALREADY_COLORS[level] || 'transparent', plan.level === 3 ? 4000 : 3000)
       return
     }
 
@@ -85,7 +85,7 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
     const setter = plan.level === 1 ? model.setNiveau1 : plan.level === 2 ? model.setNiveau2 : model.setNiveau3
     setter(offered)
     if (!offered) {
-      onShowSnack(`Échec de montée en niveau ${plan.level}`, theme.colors.error, 3000)
+      onShowSnack(t('Échec de montée en niveau {n}', { n: plan.level }), theme.colors.error, 3000)
       return
     }
 
@@ -95,13 +95,13 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
     currentUser.isEligibleForGlobalRank = true
     if (plan.level === 3) currentUser.subscriptionAds = true
     setExpandedPlans(new Set([plan.level]))
-    onShowSnack(`Montée en niveau ${plan.level} réussie !`, theme.colors.success, 3000)
+    onShowSnack(t('Montée en niveau {n} réussie !', { n: plan.level }), theme.colors.success, 3000)
   }
 
   return (
     <section className="absolute inset-0 z-[48] flex flex-col" style={{ background: theme.colors.primaryBackground }}>
       <header className="z-10 shrink-0 flex items-center px-4" style={{ height: 70, background: theme.colors.primary, boxShadow: '0 2px 4px rgba(0,0,0,.25)' }}>
-        <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} aria-label="Retour" className="flex items-center justify-center" style={{ width: 40, height: 40, borderRadius: 8, background: theme.colors.primaryBackground, marginRight: 10 }}>
+        <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} aria-label={t('Retour')} className="flex items-center justify-center" style={{ width: 40, height: 40, borderRadius: 8, background: theme.colors.primaryBackground, marginRight: 10 }}>
           <MIcon name="arrow_back" variant="rounded" size={25} color={theme.colors.primaryText} />
         </motion.button>
       </header>
@@ -111,8 +111,8 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
           <div className="flex h-[100px] w-[100px] items-center justify-center rounded-[19px] p-[5px]" style={{ background: 'rgba(255,255,255,.8)' }}>
             <img src="/assets/images/Lv-UP_STORE.png" alt="Lv-UP STORE" className="h-full w-full rounded-[14px] object-cover" />
           </div>
-          <h1 className="mt-3 text-[28px] font-bold" style={{ color: theme.colors.primaryText, fontFamily: theme.fonts.plusJakartaSans }}>Abonnements</h1>
-          <p className="px-4 pt-1 pb-3 text-center text-[14px] font-medium" style={{ color: theme.colors.secondaryText, fontFamily: theme.fonts.plusJakartaSans }}>Choisir le niveau que tu veux atteindre</p>
+          <h1 className="mt-3 text-[28px] font-bold" style={{ color: theme.colors.primaryText, fontFamily: theme.fonts.plusJakartaSans }}>{t('Abonnements')}</h1>
+          <p className="px-4 pt-1 pb-3 text-center text-[14px] font-medium" style={{ color: theme.colors.secondaryText, fontFamily: theme.fonts.plusJakartaSans }}>{t('Choisir le niveau que tu veux atteindre')}</p>
 
           <div className="flex w-full flex-col gap-3">
             {PLANS.map((plan) => {
@@ -126,25 +126,25 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-[5px]">
                         <img src={PROFILE_BADGES[plan.level]} alt={`Badge ${plan.role}`} className={`shrink-0 rounded-full object-contain ${plan.best ? 'h-[38px] w-[38px]' : 'h-[30px] w-[30px]'}`} />
-                        <span className="text-[20px] font-bold text-white" style={{ fontFamily: theme.fonts.montserrat }}>{plan.label}</span>
+                        <span className="text-[20px] font-bold text-white" style={{ fontFamily: theme.fonts.montserrat }}>{t(plan.label)}</span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {plan.best ? (
-                          <div className="flex h-[30px] w-[100px] items-center justify-center gap-1 rounded-xl bg-white/25 text-white"><MIcon name="star" size={20} color="#FFBB00" /><span className="text-[16px] font-semibold">Meilleur</span></div>
+                          <div className="flex h-[30px] w-[100px] items-center justify-center gap-1 rounded-xl bg-white/25 text-white"><MIcon name="star" size={20} color="#FFBB00" /><span className="text-[16px] font-semibold">{t('Meilleur')}</span></div>
                         ) : (
-                          <div className="flex h-[30px] w-[100px] items-center justify-center rounded-xl bg-white/25 text-[16px] font-semibold text-white">{plan.levelLabel}</div>
+                          <div className="flex h-[30px] w-[100px] items-center justify-center rounded-xl bg-white/25 text-[16px] font-semibold text-white">{t(plan.levelLabel)}</div>
                         )}
                         {isCurrentPlan && <MIcon name="check_circle" size={24} color="#FFFFFF" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))' }} />}
                       </div>
                     </div>
 
                     <div className="flex items-baseline gap-1 py-[5px]">
-                      <span className="text-[26px] font-bold text-white">{plan.price}</span>
-                      <span className="text-[16px] text-white/80">/mois</span>
+                      <span className="text-[26px] font-bold text-white">{plan.level === 0 ? t(plan.price) : plan.price}</span>
+                      <span className="text-[16px] text-white/80">{t('/mois')}</span>
                     </div>
 
                     <button type="button" aria-expanded={featuresExpanded} aria-controls={featuresId} onClick={() => togglePlanFeatures(plan.level)} className="flex min-h-9 w-full items-center justify-between rounded-lg border border-white/25 bg-white/15 px-2 text-left text-[14px] font-semibold text-white">
-                      <span>{featuresExpanded ? 'Masquer les accès' : 'Voir les accès et avantages'}</span>
+                      <span>{featuresExpanded ? t('Masquer les accès') : t('Voir les accès et avantages')}</span>
                       <MIcon name={featuresExpanded ? 'expand_less' : 'expand_more'} size={22} color="#FFFFFF" />
                     </button>
 
@@ -159,9 +159,9 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
                                 return order(a.available) - order(b.available)
                               })
                               .map(({ feature, featureIndex, available }) => {
-                                const label = featureIndex === 1 ? plan.downloadLabel : featureIndex === 5 ? plan.adsLabel : feature
+                                const label = t(featureIndex === 1 ? plan.downloadLabel : featureIndex === 5 ? plan.adsLabel : feature)
                                 if (available === 'gift') {
-                                  return <div key={feature} className="flex min-h-6 items-center gap-[3px] text-[16px] text-white"><span className="flex h-5 w-5 shrink-0 items-center justify-center"><MIcon name="card_giftcard" size={20} color="#FF0000" /></span><span>{feature}</span></div>
+                                  return <div key={feature} className="flex min-h-6 items-center gap-[3px] text-[16px] text-white"><span className="flex h-5 w-5 shrink-0 items-center justify-center"><MIcon name="card_giftcard" size={20} color="#FF0000" /></span><span>{t(feature)}</span></div>
                                 }
                                 return (
                                   <div key={feature} className="flex min-h-6 items-center gap-[3px]">
@@ -179,7 +179,7 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
 
                     <div className="pt-[10px]">
                       <motion.button whileTap={{ scale: 0.98 }} onClick={() => activatePlan(plan)} className="h-10 w-full rounded-lg px-4 text-[14px] font-semibold tracking-[1px] text-white" style={{ background: theme.colors.tertiary }}>
-                        {plan.button}
+                        {t(plan.button)}
                       </motion.button>
                     </div>
                   </div>
@@ -192,11 +192,11 @@ export default function AbonnementsPage({ onBack, onShowSnack }) {
             <article className="w-full rounded-xl border p-3" style={{ background: 'linear-gradient(110deg, #0C6DB6, #0090FF)', borderColor: theme.colors.primaryText }}>
               <div className="flex items-center gap-[5px]">
                 <img src={PROFILE_BADGES[4]} alt="Badge Idole" className="h-[30px] w-[30px] rounded-full object-contain" />
-                <h2 className="text-[20px] font-bold text-white" style={{ fontFamily: theme.fonts.montserrat }}>PROGRAMMES CRÉATEUR</h2>
+                <h2 className="text-[20px] font-bold text-white" style={{ fontFamily: theme.fonts.montserrat }}>{t('PROGRAMMES CRÉATEUR')}</h2>
               </div>
-              <p className="py-[5px] text-[26px] font-bold text-white">S'incrire</p>
-              <p className="text-[16px] text-white">vous aller recevoire une notification des que cette fonctionnalité sera disponible !</p>
-              <motion.button whileTap={{ scale: 0.98 }} onClick={() => onShowSnack('Le programme Créateur (Idole) est en cours de développement. Vous recevrez une notification dès son lancement officiel.', theme.colors.info, 4000)} className="mt-[10px] h-10 w-full rounded-lg px-4 text-[14px] font-semibold tracking-[1px] text-white" style={{ background: theme.colors.tertiary }}>Bientot disponible</motion.button>
+              <p className="py-[5px] text-[26px] font-bold text-white">{t("S'incrire")}</p>
+              <p className="text-[16px] text-white">{t('vous aller recevoire une notification des que cette fonctionnalité sera disponible !')}</p>
+              <motion.button whileTap={{ scale: 0.98 }} onClick={() => onShowSnack(t('Le programme Créateur (Idole) est en cours de développement. Vous recevrez une notification dès son lancement officiel.'), theme.colors.info, 4000)} className="mt-[10px] h-10 w-full rounded-lg px-4 text-[14px] font-semibold tracking-[1px] text-white" style={{ background: theme.colors.tertiary }}>{t('Bientot disponible')}</motion.button>
             </article>
           </div>
         </div>

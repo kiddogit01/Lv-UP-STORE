@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { MIcon } from './MaterialIcon.jsx'
 import { currentUser } from '../data/userData.js'
 import { theme } from '../theme.js'
+import { t } from '../i18n.js'
 
 const formatCheckInCount = (count) => {
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}M`
@@ -44,7 +45,7 @@ export default function NotificationCheckIn({ notification }) {
       <motion.button
         type="button"
         onClick={toggleCheckIn}
-        aria-label={state.checked ? 'Retirer le check-in' : 'Faire un check-in'}
+        aria-label={state.checked ? t('Retirer le check-in') : t('Faire un check-in')}
         aria-pressed={state.checked}
         className="flex items-center justify-center"
         whileTap={{ scale: 0.9 }}

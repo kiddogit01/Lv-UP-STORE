@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { MIcon } from './MaterialIcon.jsx'
 import { collections } from '../data/homeData.js'
 import { theme } from '../theme.js'
@@ -8,29 +7,20 @@ export default function CollectionGrid({ onSelect }) {
   return (
     <section>
       {/* Titre Collections : icon 35 + Rubik 800 20 */}
-      <motion.div
-        initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
-        className="flex items-center gap-2 px-3"
-      >
+      <div className="flex items-center gap-2 px-3">
         <MIcon name="library_books" variant="outlined" size={35} color={theme.colors.primaryText} />
         <h2 style={{ fontFamily: theme.fonts.rubik }} className="pt-[5px] font-extrabold text-[20px]">
           <span style={{ color: theme.colors.primaryText }}>{t('Collections')}</span>
         </h2>
-      </motion.div>
+      </div>
 
       {/* GridView 3 colonnes, spacing 10, aspect 1 */}
       <div className="grid grid-cols-3 gap-[10px] px-3">
-        {collections.map((c, i) => {
+        {collections.map((c) => {
           const bg = c.color === 'alternate' ? theme.colors.alternate : c.color
           return (
-            <motion.button
+            <button
               key={t(c.label)}
-              initial={{ opacity: 0, y: 22, scale: 0.94 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: '-20px' }}
-              transition={{ delay: i * 0.05, type: 'spring', stiffness: 320, damping: 24 }}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.94 }}
               onClick={() => onSelect(c)}
               className="relative w-full aspect-square overflow-hidden text-left"
               style={{ background: bg, borderRadius: 20 }}
@@ -55,7 +45,7 @@ export default function CollectionGrid({ onSelect }) {
                 className="absolute left-[15px] bottom-[15px] text-white font-bold text-[22px]"
                 style={{ fontFamily: theme.fonts.montserrat }}
               >{t(c.label)}</span>
-            </motion.button>
+            </button>
           )
         })}
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { MIcon } from './MaterialIcon.jsx'
 import NotificationCheckIn from './NotificationCheckIn.jsx'
@@ -76,16 +76,30 @@ export default function NotificationPage({ onBack, onShowSnack }) {
         className="flex-1 overflow-y-auto no-scrollbar"
         style={{ background: `linear-gradient(to bottom, ${theme.colors.primary} 0%, ${theme.colors.primaryBackground} 100%)` }}
       >
+        <div className="px-3 pt-4 pb-1">
+          <div className="rounded-2xl border p-4" style={{ background: theme.colors.secondaryBackground, borderColor: `${theme.colors.primary}55` }}>
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: `${theme.colors.primary}22` }}>
+                <MIcon name="notifications_active" size={24} color={theme.colors.primary} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-[18px] font-bold" style={{ color: theme.colors.primaryText }}>{t('Ton fil de notifications')}</h2>
+                <p className="mt-0.5 text-[13px]" style={{ color: theme.colors.secondaryText }}>{t('Actualités, événements et votes de la communauté')}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* ───────── 1. Message de Kiddo ───────── */}
-        <SectionHeader title="Message de Kiddo" />
+        <SectionHeader title="Message de Kiddo" icon="campaign" />
         <SectionBody emptyLabel="Reviens plus tard">
           {kiddoNotifications.map((n) => (
-            <KiddoCard key={n.reference} n={n} onShowSnack={onShowSnack} />
+            <KiddoCard key={n.reference} n={n} />
           ))}
         </SectionBody>
 
         {/* ───────── 2. Message de GAME Lv-UP ───────── */}
-        <SectionHeader title="Message de GAME Lv-UP" />
+        <SectionHeader title="Message de GAME Lv-UP" icon="verified" />
         <SectionBody emptyLabel="Reviens plus tard">
           {lvupNotifications.map((n) => (
             <LvupCard key={n.reference} n={n} onShowSnack={onShowSnack} />
@@ -93,13 +107,13 @@ export default function NotificationPage({ onBack, onShowSnack }) {
         </SectionBody>
 
         {/* ───────── 3. Événements et Compétitions ───────── */}
-        <SectionHeader title="Événements et Compétitions" />
+        <SectionHeader title="Événements et Compétitions" icon="emoji_events" />
         <SectionBody emptyLabel={level >= REQUIRED_LEVEL ? 'Reviens plus tard' : 'Niveau 2 requis'}>
           {level >= REQUIRED_LEVEL && ceNotifications.map((n) => <CECard key={n.reference} n={n} />)}
         </SectionBody>
 
         {/* ───────── 4. Sondage / Votes ───────── */}
-        <SectionHeader title="Sondage/Votes" />
+        <SectionHeader title="Sondage/Votes" icon="how_to_vote" />
         <SectionBody emptyLabel={level >= REQUIRED_LEVEL ? 'Reviens plus tard' : 'Niveau 2 requis'}>
           {level >= REQUIRED_LEVEL && (
             <VoteCard
@@ -131,17 +145,16 @@ export default function NotificationPage({ onBack, onShowSnack }) {
 // ═══════════════════════════════════════════════════════════════
 
 /** Bandeau de section : secondaryBackground, texte Rubik w800 20 */
-function SectionHeader({ title }) {
+function SectionHeader({ title, icon }) {
   return (
-    <div className="w-full" style={{ background: theme.colors.secondaryBackground }}>
-      <div className="flex justify-center p-[5px]">
-        <span
-          className="text-[20px]"
-          style={{ fontFamily: theme.fonts.rubik, fontWeight: 800, color: theme.colors.primaryText }}
-        >
-          {t(title)}
-        </span>
-      </div>
+    <div className="flex items-center gap-2 px-4 pt-5 pb-2">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ background: `${theme.colors.primary}22` }}>
+        <MIcon name={icon} size={19} color={theme.colors.primary} />
+      </span>
+      <h3 className="min-w-0 text-[16px] font-extrabold" style={{ fontFamily: theme.fonts.rubik, color: theme.colors.primaryText }}>
+        {t(title)}
+      </h3>
+      <span className="ml-auto h-px flex-1" style={{ background: `${theme.colors.secondaryText}44` }} />
     </div>
   )
 }
@@ -151,39 +164,18 @@ function SectionHeader({ title }) {
  * est TOUJOURS dessiné, et la liste vient par-dessus (Stack).
  */
 function SectionBody({ emptyLabel, children }) {
-  const items = Array.isArray(children) ? children.filter(Boolean) : [children]
-  return (
-    <div className="p-3">
-      <div className="relative" style={{ minHeight: 159 }}>
-        {/* fond flouté 149px (dessiné derrière, comme le premier enfant du Stack) */}
-        <div className="absolute inset-x-0 top-0 p-[5px]">
-          <div
-            style={{
-              width: '100%', height: 149, borderRadius: 12,
-              background: 'rgba(0,0,0,.353)', filter: 'blur(20px)',
-            }}
-          />
-        </div>
-        {/* cloche 40 + libellé */}
-        <div
-          className="absolute inset-x-0 flex flex-col items-center pointer-events-none"
-          style={{ top: 46 }}
-        >
-          <MIcon name="notifications_off" size={40} color="#111827" />
-          <span
-            className="mt-[8px] text-[18px] font-bold"
-            style={{ fontFamily: theme.fonts.secondary, color: '#111827' }}
-          >
-            {t(emptyLabel)}
-          </span>
-        </div>
-        {/* liste par-dessus, dans le flux (c'est elle qui fixe la hauteur) */}
-        <div className="relative flex flex-col" style={{ gap: 12 }}>
-          {items}
-        </div>
+  const items = (Array.isArray(children) ? children : [children]).filter(Boolean)
+  if (items.length === 0) {
+    return (
+      <div className="mx-3 flex min-h-[88px] items-center gap-3 rounded-2xl border px-4 py-3" style={{ background: theme.colors.secondaryBackground, borderColor: `${theme.colors.secondaryText}33` }}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: `${theme.colors.secondaryText}18` }}>
+          <MIcon name="notifications_none" size={21} color={theme.colors.secondaryText} />
+        </span>
+        <span className="text-[14px] font-medium" style={{ color: theme.colors.secondaryText }}>{t(emptyLabel)}</span>
       </div>
-    </div>
-  )
+    )
+  }
+  return <div className="flex flex-col gap-3 px-3">{items}</div>
 }
 
 /** Avatar rond (Card radius 50, padding 2) */
@@ -191,7 +183,7 @@ function CircleAvatar({ color, src }) {
   return (
     <div
       className="shrink-0"
-      style={{ width: 54, height: 54, borderRadius: '50%', background: color, padding: 2 }}
+      style={{ width: 46, height: 46, borderRadius: '50%', background: color, padding: 2 }}
     >
       <div className="w-full h-full rounded-full overflow-hidden">
         <img src={src} alt="" className="w-full h-full object-cover" />
@@ -202,7 +194,7 @@ function CircleAvatar({ color, src }) {
 
 function VerifiedName({ name }) {
   return (
-    <div className="flex items-center pt-[10px]" style={{ gap: 5 }}>
+    <div className="flex items-center pt-[2px]" style={{ gap: 5 }}>
       <span className="text-[18px] font-bold" style={{ fontFamily: theme.fonts.secondary, color: theme.colors.primaryText }}>
         {name}
       </span>
@@ -253,7 +245,10 @@ function AudioPlayerMock({ src }) {
         style={{ width: 32, height: 32, background: theme.colors.secondary }}
         onClick={(e) => {
           const a = e.currentTarget.parentElement.querySelector('audio')
-          if (a) (a.paused ? a.play() : a.pause())
+          if (a) {
+            if (a.paused) void a.play()
+            else a.pause()
+          }
         }}
       >
         <MIcon name="play_arrow" size={20} color="#FFF" />
@@ -287,7 +282,7 @@ function LiveFrame({ children }) {
 }
 
 /** Carte Kiddo (catégorie K) — anneau LIVE animé si streaming */
-function KiddoCard({ n, onShowSnack }) {
+function KiddoCard({ n }) {
   const streaming = n.streaming === true
 
   const body = (
@@ -580,7 +575,7 @@ function VoteCard({ vote, selectedOption, setSelectedOption, onVote, alreadyVote
         </div>
       )}
 
-      <TimeRow date={vote.createdAd || new Date()} />
+      <TimeRow date={vote.createdAd} />
     </div>
   )
 }

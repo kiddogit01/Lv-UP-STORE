@@ -108,6 +108,7 @@ export default function DeviceInfoPage({ onBack, onShowSnack }) {
 // ═══════════════════════════════════════════════════════════════
 function PageView({ page, onPage, pages }) {
   const ref = useRef(null)
+  const touchStart = useRef(null)
 
   const goTo = (i) => {
     const el = ref.current
@@ -132,6 +133,20 @@ function PageView({ page, onPage, pages }) {
       <div
         ref={ref}
         className="flex h-full overflow-x-auto overflow-y-hidden no-scrollbar"
+        onTouchStart={(event) => {
+          const touch = event.touches[0]
+          touchStart.current = { x: touch.clientX, y: touch.clientY }
+        }}
+        onTouchEnd={(event) => {
+          if (!touchStart.current) return
+          const touch = event.changedTouches[0]
+          const deltaX = touch.clientX - touchStart.current.x
+          const deltaY = touch.clientY - touchStart.current.y
+          touchStart.current = null
+          if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+            goTo(Math.max(0, Math.min(pages.length - 1, page + (deltaX < 0 ? 1 : -1))))
+          }
+        }}
         style={{
           scrollSnapType: 'x mandatory',
           WebkitOverflowScrolling: 'touch',
